@@ -176,7 +176,14 @@ export default function HomePage() {
       )}
 
       <p className="mt-12 font-serif text-xs italic text-ivory-dim">
-        Built with Next.js + Supabase Realtime · Deploy ready for Vercel
+        Dibuat oleh{" "}
+        <a className="underline" href="https://mudiadamz.github.io/" target="_blank" rel="noopener">
+          Adam Mudianto
+        </a>
+        , developer lead ·{" "}
+        <a className="underline" href="https://www.threads.com/@adm.uiux" target="_blank" rel="noopener">
+          Threads
+        </a>
       </p>
     </main>
   );
