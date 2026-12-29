@@ -1,4 +1,45 @@
-# Planning Poker
+# Planning Poker online: cara menentukan story point bersama tim
+
+Cara menentukan story point dengan planning poker: setiap orang memilih angka sendiri, semua kartu dibuka serentak, lalu selisihnya dibicarakan. Aplikasi ini menjalankannya di browser HP, gratis dan tanpa daftar.
+
+**Coba di sini: https://planning-poker.admuiux.com**
+
+![Dua kartu sudah dibuka, 5 dan 8, dengan rata-rata 6,5](docs/reveal.png)
+
+Nama dan angka pada gambar hanya contoh.
+
+## Cara memakai
+
+1. Buka alamat di atas, lalu tekan **Create room**.
+2. Tekan **Copy** dan kirim alamat room kepada tim.
+3. Setiap orang mengisi nama, lalu memilih satu kartu.
+4. Tekan **Reveal Cards**. Rata-rata dan sebaran angka langsung tampil.
+5. Tekan **Start New Voting** untuk story berikutnya.
+
+## Arti angka story point
+
+Panduan ini juga tampil di dalam room. Anggap sebagai titik awal dan sesuaikan dengan tim Anda.
+
+| Kartu | Arti |
+| --- | --- |
+| 1 | Sangat kecil: perubahan sepele, salah ketik, atau konfigurasi |
+| 2 | Kecil: tugas sederhana dan jelas, tanpa hal yang belum diketahui |
+| 3 | Sederhana: fitur kecil pada satu area, beberapa jam kerja |
+| 5 | Sedang: beberapa bagian, perlu diuji, kira-kira satu hari |
+| 8 | Besar: rumit, lintas area, perlu sedikit desain |
+| 13 | Sangat besar: pertimbangkan dipecah |
+| 21 | Epic: wajib dipecah menjadi story yang lebih kecil |
+| ? | Belum jelas: perlu diskusi atau riset dahulu |
+
+## Yang tetap diputuskan oleh tim
+
+Rata-rata bukan keputusan. Pada gambar di atas, kartu 5 dan 8 menghasilkan 6,5, angka yang tidak ada pada kartu. Minta pemilih angka terendah dan tertinggi menjelaskan alasannya, lalu pilih ulang.
+
+Dibuat oleh Adam Mudianto, developer lead. Bacaan terkait: [Definition of Done, memutuskan arti "selesai"](https://admuiux.com/blog/software-makin-cepat-arti-selesai) dan [cara saya memimpin build](https://mudiadamz.github.io/leading-builds/).
+
+---
+
+# For developers
 
 Real-time scrum planning poker built with **Next.js 15** + **Supabase Realtime**, ready to deploy on **Vercel**.
 
