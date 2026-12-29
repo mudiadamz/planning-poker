@@ -122,11 +122,13 @@ flowchart LR
 ```
 app/
   layout.tsx
-  page.tsx                  # Landing: create / join room
+  page.tsx                  # Landing: metadata, renders HomeLobby
+  room/[roomId]/layout.tsx  # Room metadata (noindex, link card)
   room/[roomId]/page.tsx    # Realtime poker table
 components/
   Card.tsx                  # 3D-flip card
   DeckPicker.tsx
+  HomeLobby.tsx             # Create / join room forms
   JoinDialog.tsx
   PlayerSeat.tsx
   PokerTable.tsx            # Top / left / right / bottom seating
@@ -136,6 +138,7 @@ components/
 lib/
   cn.ts
   decks.ts                  # Presets + numeric helpers
+  site.ts                   # Public site URL
   store.ts                  # Zustand: persist player identity in localStorage
   supabase.ts               # Browser Supabase client
   types.ts
