@@ -53,12 +53,13 @@ Real-time scrum planning poker built with **Next.js 15** + **Supabase Realtime**
 ## 1. Setup Supabase
 
 1. Create a new project at [supabase.com](https://supabase.com).
-2. In **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql). This creates the `rooms` and `players` tables, enables realtime, and creates RLS policies that let any anonymous user read/write (rooms are public by design — anyone with the room link can play).
+2. In **SQL Editor**, paste and run [`supabase/schema.sql`](supabase/schema.sql). This creates the `pp_rooms`, `pp_players` and `pp_voting_rounds` tables, the `pp_*` functions, the grants and the RLS policies, and enables realtime. Rooms are public by design: any anonymous user can create a room and read or write players, while changes to a room go through the functions. Voting history is readable only with the service role key.
+   The dated file [`2026-07-01_allow_all_players_reveal_reset.sql`](supabase/2026-07-01_allow_all_players_reveal_reset.sql) is already included. Run it only on a database that was created before it and already uses the `pp_` names.
 3. Go to **Project Settings → API** and copy:
    - `Project URL`
    - `anon` public key
 
-> **Realtime check**: After running the SQL, open **Database → Replication** and confirm `rooms` and `players` are in the `supabase_realtime` publication. The migration adds them automatically, but the UI is the easiest way to verify.
+> **Realtime check**: After running the SQL, open **Database → Replication** and confirm `pp_rooms` and `pp_players` are in the `supabase_realtime` publication. The script adds them automatically, but the UI is the easiest way to verify.
 
 ## 2. Local development
 
@@ -87,7 +88,7 @@ Open <http://localhost:3000>.
 
 `vercel.json` registers a cron job that hits `GET /api/cleanup` once
 a day (00:00 UTC). The route uses the service role key to delete any
-`players` row whose `last_seen` is older than 60 minutes — across
+`pp_players` row whose `last_seen` is older than 60 minutes — across
 **all** rooms. This is what catches ghosts in rooms nobody is
 currently visiting (no client to run the in-page cleanup loop).
 Per-room sweeps still run on every visitor's mount, so the daily
@@ -109,13 +110,13 @@ flowchart LR
     BrowserB -.->|static assets| Vercel
 ```
 
-- **Create room** → insert a row in `rooms` with a 6-char nanoid → redirect to `/room/<id>`.
-- **Join room** → modal asks for a display name → insert a row in `players` and remember the row id in `localStorage`.
+- **Create room** → insert a row in `pp_rooms` with a 6-char nanoid → redirect to `/room/<id>`.
+- **Join room** → modal asks for a display name → insert a row in `pp_players` and remember the row id in `localStorage`.
 - **Subscribe** → each client subscribes to a Supabase channel `room:<id>` filtered to that room only.
-- **Vote** → updates `players.vote`. Cards stay face-down for everyone until reveal.
-- **Reveal** → flips `rooms.revealed = true`. Average and distribution show up automatically.
-- **Start new voting** → flips `rooms.revealed = false` and clears all `players.vote` for that room.
-- **Heartbeat** → every 30s the local player updates `last_seen` (plus an immediate ping when the tab is shown or hidden). Periodic cleanup removes players whose `last_seen` is older than 60 minutes; on room load a tighter ~90s sweep clears obvious ghosts. Closing a tab sends a beacon that backdates `last_seen` so the seat clears in ~10–20s when someone else is in the room.
+- **Vote** → updates `pp_players.vote`. Cards stay face-down for everyone until reveal.
+- **Reveal** → flips `pp_rooms.revealed = true`. Average and distribution show up automatically.
+- **Start new voting** → flips `pp_rooms.revealed = false` and clears all `pp_players.vote` for that room.
+- **Heartbeat** → every 30s the local player updates `last_seen` (plus an immediate ping when the tab is shown or hidden). Periodic cleanup removes players whose `last_seen` is older than 60 minutes; on room load a tighter ~90s sweep clears obvious ghosts. Closing a tab sends a beacon that sets `left_at`, so the seat clears in ~20–30s when someone else is in the room.
 
 ## Project structure
 
@@ -144,7 +145,7 @@ lib/
   types.ts
   useHeartbeat.ts
 supabase/
-  schema.sql                # Tables, RLS, realtime publication
+  schema.sql                # Fresh install: tables, functions, RLS, grants, realtime
 ```
 
 ## Stack
