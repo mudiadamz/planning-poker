@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import type { Player } from "@/lib/types";
-import { average, isNumericVote } from "@/lib/decks";
+import { average, compareVotes, isNumericVote } from "@/lib/decks";
 
 type Props = {
   players: Player[];
@@ -28,15 +28,8 @@ export function Stats({ players, revealed }: Props) {
     }
     return Array.from(byValue.entries())
       .map(([value, count]) => ({ value, count }))
-      .sort((a, b) => {
-        // Numeric ascending, non-numeric last alphabetically
-        const an = isNumericVote(a.value);
-        const bn = isNumericVote(b.value);
-        if (an && bn) return Number(a.value) - Number(b.value);
-        if (an) return -1;
-        if (bn) return 1;
-        return a.value.localeCompare(b.value);
-      });
+      // Numbers ascending, then sizes small to large, then "?" and the rest
+      .sort((a, b) => compareVotes(a.value, b.value));
   }, [players]);
 
   const avg = useMemo(

@@ -59,7 +59,9 @@ export function findPreset(deck: string[] | null | undefined): DeckPreset | null
   return null;
 }
 
-const NON_NUMERIC = new Set(["?", "XS", "S", "M", "L", "XL", "XXL", "☕"]);
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL"];
+
+const NON_NUMERIC = new Set(["?", ...SIZE_ORDER, "☕"]);
 
 export function isNumericVote(v: string | null | undefined): boolean {
   if (!v) return false;
@@ -78,6 +80,30 @@ export function voteToNumber(v: string): number {
     return a / b;
   }
   return Number(v);
+}
+
+function voteGroup(v: string): number {
+  if (isNumericVote(v)) return 0;
+  return SIZE_ORDER.includes(v) ? 1 : 2;
+}
+
+/**
+ * Sort comparator for vote values: numbers ascending (fractions such as "1/2"
+ * by their value), then T-shirt sizes from smallest to largest, then "?" and
+ * any unknown value.
+ */
+export function compareVotes(a: string, b: string): number {
+  const group = voteGroup(a);
+  const groupDiff = group - voteGroup(b);
+  if (groupDiff !== 0) return groupDiff;
+
+  if (group === 0) {
+    const diff = voteToNumber(a) - voteToNumber(b);
+    if (diff !== 0) return diff;
+  } else if (group === 1) {
+    return SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b);
+  }
+  return a.localeCompare(b);
 }
 
 export function average(votes: (string | null | undefined)[]): number | null {
